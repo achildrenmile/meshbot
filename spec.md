@@ -22,6 +22,13 @@ samt deutscher und englischer Aliase. Präfix `!`, Groß- und Kleinschreibung eg
 - Duplikate innerhalb 60 s werden verworfen
 - eigene Nachrichten werden nie als Befehl gewertet
 
-## Nicht im Umfang
+## MeshChatter (eigener Dienst, aus per Vorgabe)
+`python -m meshbot.chatter` liest denselben Kanal, entscheidet per Claude-API
+(Vorgabe `claude-haiku-5-5`), ob eine der in `data/chatter.toml` beschriebenen Figuren
+antwortet, und schreibt in zufälligen Abständen auch von selbst. Einlieferung über
+`meshinfra/tx/chan`, Steuerung über `meshinfra/chatter/admin` (`pause`, `resume`,
+`spontan`). Siehe README, Abschnitt *MeshChatter*.
+
+## Nicht im Umfang (Befehlsbot)
 Push-Benachrichtigungen, Dialoge über mehrere Nachrichten, Direktnachrichten,
 Konfiguration über das Funknetz.

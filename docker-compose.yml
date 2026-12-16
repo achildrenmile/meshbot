@@ -36,5 +36,26 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Figuren, die im Kanal mitreden (meshbot/chatter). Gleiches Image, eigener
+  # Prozess: faellt er aus oder benimmt sich daneben, laeuft der Befehlsbot
+  # weiter. Startet nur mit dem Profil -- `COMPOSE_PROFILES=chatter` in .env --,
+  # damit ein `docker compose up` ohne Absicht keine Nachricht kostet.
+  meshchatter:
+    image: meshbot:local
+    container_name: meshchatter
+    profiles: ["chatter"]
+    depends_on: [meshbot]
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "-m", "meshbot.chatter"]
+    labels:
+      meshinfra.watchdog: "true"
+      meshinfra.watchdog.start: "true"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   meldungen:

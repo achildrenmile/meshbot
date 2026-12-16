@@ -10,6 +10,13 @@ widerspricht, ändert zuerst diese Datei — mit Begründung.
 3. **Eine Nachricht, harte Grenze.** 140 Zeichen, erzwungen vor dem Senden, geprüft
    als Eigenschaft über alle Handler.
 4. **Nur auf Abruf.** Der Bot beginnt nie ein Gespräch.
+   *Ausnahme seit 1.11.0:* der **MeshChatter** (`meshbot/chatter/`) darf von sich aus
+   schreiben und mitreden. Begründung: gewollt als Unterhaltung im Kanal, nicht als
+   Dienst. Er ist deshalb ein eigener Prozess mit eigenem Not-Aus
+   (`meshinfra/chatter/admin`), aus per Vorgabe (`CHATTER_ENABLED=false`, Compose-Profil
+   `chatter`), mit eigenen, strengeren Bremsen (Stunden-, Tages-, API-Limit, aktive
+   Stunden), liefert über dasselbe Gate ein (Satz 7) und kennzeichnet sich per Vorgabe
+   mit `(KI)`. Für den Befehlsbot selbst gilt Satz 4 unverändert.
 5. **Alles konfigurierbar, nichts einkompiliert.** Topics, Nutzlastformat, Kanal,
    Grenzen und Quellen kommen aus der Umgebung.
 6. **Keine Geheimnisse im Repo.** Zugangsdaten ausschließlich in `.env`.

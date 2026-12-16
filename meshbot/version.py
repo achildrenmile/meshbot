@@ -15,15 +15,16 @@ minor for a new command, patch for a fix.
 
 from __future__ import annotations
 
-VERSION = "1.10.2"
+VERSION = "1.11.0"
 
 # One line, fit for the radio network. No longer than necessary -- the prefix
 # "MeshBot <version>: " comes off the budget.
-KURZ = "!frag: gepflegte Wissens-Antworten ohne Modell"
+KURZ = "Neu: MeshChatter, eigener Dienst, aus per Vorgabe"
 
 # The recent releases, newest first. Serves conversational debugging ("you are
 # still on 1.4") and never goes on the air.
 VERLAUF = [
+    ("1.11.0", "2026-12-16", "Neu: MeshChatter (python -m meshbot.chatter) -- Figuren aus data/chatter.toml reden per Claude Haiku im Kanal mit und schreiben auch von selbst; eigener Prozess, eigener Not-Aus, aus per Vorgabe. Befehlsbot unveraendert"),
     ("1.10.2", "2026-10-26", "Wissenseintraege mit direkt:true (z.B. LV8) beantwortet !frag ohne Modell; das Modell rief das Werkzeug wissen nicht auf und erfand Antworten"),
     ("1.10.1", "2026-10-22", "!frag kuerzt nicht mehr mitten im Satz: Limit in UTF-8-Bytes, bei zu langer Antwort bis zu zweimal strenger nachgefragt, Laengenangabe wie 90 Zeichen als Obergrenze"),
     ("1.10.0", "2026-10-16", "!frag bekommt das Werkzeug suche: Websuche ueber eigene SearXNG-Instanz (SEARCH_URL), nur Domain, Titel und kurzer Auszug"),

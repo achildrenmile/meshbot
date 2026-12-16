@@ -68,7 +68,7 @@ a trace. The bot's usable budget is `MAX_MSG_LEN - SENDER_RESERVE`.
 | `!quota` | `!kontingent`, `!rest` | `Kontingent: 44/50 pro 1h00 frei. Bot 12/12 pro 10min` |
 | `!ping` | | `MeshBot OK, up 3d4h, 42 cmds` |
 | `!frag <question>` | `!frage`, `!ask`, `!ki` | `KI: Ein Repeater verstärkt und weiterleitet Signale im Funknetz.` |
-| `!version` | `!ver`, `!stand` | `MeshBot 1.10.2: !frag: gepflegte Wissens-Antworten ohne Modell` |
+| `!version` | `!ver`, `!stand` | `MeshBot 1.11.0: Neu: MeshChatter, eigener Dienst, aus per Vorgabe` |
 | `!help [cmd\|group]` | `!hilfe` | Overview; with a command, the details |
 
 Without a place, `!wx` and `!relais` use the default location from the configuration.
@@ -449,6 +449,9 @@ docker compose up -d --build
 docker compose logs -f
 ```
 
+The MeshChatter stays off unless `.env` contains `COMPOSE_PROFILES=chatter`. See
+[MeshChatter](#meshchatter--figures-that-talk-back).
+
 Check that it is running:
 
 ```bash
@@ -519,6 +522,14 @@ All values come from environment variables, see `.env.example`. The important on
 | `SEARCH_URL` | SearXNG-Basis-URL fuer das `!frag`-Werkzeug `suche` (nur Domain, Titel, kurzer Auszug; leer = aus) |
 | `WISSEN_FILE` | JSON mit gepflegten Regeln samt Quelle (`eintraege`: thema, stichworte, text, quelle); das `!frag`-Werkzeug `wissen` liest sie, mtime-Reload |
 | `FRAG_SENDER_LIMIT` / `FRAG_TAGESLIMIT` | `!frag`'s own brakes, default 2 per 15 min and 100 per day |
+| `COMPOSE_PROFILES` | `chatter` starts the MeshChatter container, empty = command bot only |
+| `CHATTER_ENABLED` | MeshChatter sends at startup, **default off** |
+| `ANTHROPIC_API_KEY` | Claude API key for the MeshChatter, only in `.env` |
+| `CHATTER_MODEL` / `CHATTER_EFFORT` | default `claude-haiku-5-5` / `low` |
+| `CHATTER_ANTWORT_CHANCE`, `CHATTER_RUHE_S`, `CHATTER_VERZOEGERUNG_*` | when and how fast it reacts |
+| `CHATTER_SPONTAN*`, `CHATTER_AKTIV_VON`/`_BIS` | unprompted posts and active hours |
+| `CHATTER_STUNDENLIMIT` / `_TAGESLIMIT` / `_API_TAGESLIMIT` | its limits: 4/h, 30/day, 200 model calls/day |
+| `CHATTER_*` (all) | see [docs/chatter.md](docs/chatter.md#configuration-reference) |
 
 ## Deployment
 
@@ -609,8 +620,12 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest tests -q
 ```
 
-400 tests. The most important one is a property across every handler: **no answer ever
-exceeds the character limit.**
+Over 600 tests. The most important one is a property across every handler: **no answer ever
+exceeds the character limit.** `tests/test_chatter.py` checks the same for the
+MeshChatter, with a stand-in for the model, so no API key or network is needed.
+
+The pinned pydantic does not build on Python 3.14. Use 3.12 like the Docker image,
+e.g. `uv venv -p 3.12 .venv`.
 
 ## Versioning
 
@@ -624,9 +639,84 @@ investigation starts with guessing whether the deployment even arrived.
 Counting: major for a change that makes existing commands answer differently, minor
 for a new command, patch for a fix.
 
+## MeshChatter — figures that talk back
+
+> Full reference — architecture, every setting, persona file, identities and devices,
+> operation, cost, troubleshooting: **[docs/chatter.md](docs/chatter.md)**.
+
+A **separate service** in the same image (`python -m meshbot.chatter`), off by default.
+It reads the same channel and decides, using the Claude API (default `claude-haiku-5-5`,
+the cheapest current model, effort `low`), whether one of the figures from
+`data/chatter.toml` answers. From time to time it also posts on its own.
+This is the one exception to "on request only" (see `constitution.md`, rule 4), so it
+gets its own process, its own emergency stop and stricter brakes. The command bot is
+untouched.
+
+**How a reaction happens**
+
+1. A human message arrives (not a `!` command, not from `CHATTER_IGNORIEREN`, not an
+   echo of our own). It is added to the history (last `CHATTER_HISTORIE` messages).
+2. It becomes a trigger if it names a figure (name or `rufnamen`, also `@name`) or if
+   it wins a dice roll of `CHATTER_ANTWORT_CHANCE`.
+3. The chatter waits until the channel has been quiet for `CHATTER_RUHE_S`, then asks
+   the model once. The answer comes back as structured JSON:
+   `{antworten, identitaet, text}`. Silence is a valid answer.
+4. It waits a random `CHATTER_VERZOEGERUNG_MIN_S`…`MAX_S` ("typing"). If a human wrote
+   in the meantime, the answer is stale and is dropped.
+5. With `CHATTER_KETTE_CHANCE`, a *different* figure may follow up. There are at most
+   `CHATTER_KETTE_MAX` bot messages without a human in between.
+
+**On its own:** every `CHATTER_SPONTAN_MIN_S`…`MAX_S` (random), a figure picked by
+`gewicht` posts something. This happens only between `CHATTER_AKTIV_VON` and
+`CHATTER_AKTIV_BIS` (local time) and only if the channel has been quiet for
+`CHATTER_SPONTAN_STILLE_S`.
+
+**Identities.** All figures share the gate by default, so the node name stays in front
+and the figure's name goes into the text: `Grantler(KI): Jo eh.` If a figure has its own
+node, set `topic_tx` (and `tx_channel`) in its `[[identitaet]]` block and `praefix = ""`.
+Its node name is then its identity. The `(KI)` marker is the default
+(`CHATTER_PRAEFIX_FORMAT`) for the same reason `!frag` says `KI:`.
+
+**USB or WiFi?** MeshCore companion firmware can be reached over USB serial, WiFi (TCP)
+or BLE. The chatter deliberately does **not** connect to a device directly: it would
+use up one of the node's two client slots and skip the rate-limit gate
+(constitution, rule 7). For real separate identities, give each figure its own device
+behind the meshinfra bridge and set its `topic_tx`. Details are in
+[docs/chatter.md](docs/chatter.md#identities-and-devices).
+
+**Brakes, on top of the gate:** `CHATTER_STUNDENLIMIT` (4/h), `CHATTER_TAGESLIMIT`
+(30/day), `CHATTER_API_TAGESLIMIT` (200 model calls/day, which caps cost) and
+`CHATTER_IDENTITAET_PAUSE_S` per figure. Hard rules in `meshbot/chatter/brain.py` can't
+be overridden by the persona file. They forbid insults about protected traits, threats,
+personal data, fake measurements, joking about emergencies and texts starting with `!`.
+Every answer is clamped to the same character and byte budget as the bot.
+
+**Enabling it**
+
+```bash
+# .env
+COMPOSE_PROFILES=chatter
+CHATTER_ENABLED=true
+ANTHROPIC_API_KEY=...        # from the Claude Console, never committed
+docker compose up -d --build
+docker compose logs -f meshchatter
+```
+
+**Emergency stop and testing**
+
+```bash
+mosquitto_pub -h <broker> -t meshinfra/chatter/admin -m pause
+mosquitto_pub -h <broker> -t meshinfra/chatter/admin -m resume
+mosquitto_pub -h <broker> -t meshinfra/chatter/admin -m spontan   # post now (brakes still apply)
+```
+
+Every model call is logged as `chatter_api` with its token counts, and every message
+sent is logged as `chatter_gesendet`.
+
 ## What the bot does not do
 
-- **Never sends unprompted.** Push sources such as RSS belong in a separate service
+- **Never sends unprompted.** Push sources such as RSS belong in a separate service — which is
+  exactly what the MeshChatter is
 - **Never sends multiple messages.** If it does not fit on one line, it gets shortened
 - **Never reacts to itself.** Messages carrying its own sender name are discarded
 - **Never sends error messages over the air.** What cannot be answered stays unanswered

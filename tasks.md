@@ -16,4 +16,6 @@
 - [x] 48 Tests, darunter die Eigenschaft „nie länger als das Limit"
 - [x] Dockerfile, Compose, README
 - [ ] Auf host-node-01 ausrollen, sobald der Bot-Kanal am Node angelegt ist
+- [x] MeshChatter: eigener Dienst, Figuren aus TOML, Claude Haiku, Bremsen, Tests
+- [ ] MeshChatter ausrollen: `ANTHROPIC_API_KEY` und `COMPOSE_PROFILES=chatter` in `.env`
 - [x] Kanal festgelegt: `#at-ktn-bot`, Slot 3 — `TOPIC_RX=meshinfra/message/channel/3`, `TX_CHANNEL=3`

@@ -32,6 +32,7 @@ from .handlers import relais as h_relais
 from .handlers import sonne as h_sonne
 from .handlers import qth as h_qth
 from .handlers import spot as h_spot
+from .handlers import strahlung as h_strahlung
 from .handlers import wo as h_wo
 from .handlers import vorhersage as h_fc
 from .handlers import sota as h_sota
@@ -64,6 +65,7 @@ class Bot:
         self.cache_sota: TTLCache = TTLCache(maxsize=256, ttl=settings.cache_ttl_sota_s)
         self.cache_spot: TTLCache = TTLCache(maxsize=4, ttl=settings.cache_ttl_spot_s)
         self.cache_lawine: TTLCache = TTLCache(maxsize=4, ttl=settings.cache_ttl_lawine_s)
+        self.cache_strahlung: TTLCache = TTLCache(maxsize=2, ttl=settings.cache_ttl_strahlung_s)
         self.cache_fc: TTLCache = TTLCache(maxsize=32, ttl=settings.cache_ttl_forecast_s)
         self.cache_netz: TTLCache = TTLCache(maxsize=2, ttl=settings.cache_ttl_netz_s)
         self.cache_dx: TTLCache = TTLCache(maxsize=2, ttl=settings.cache_ttl_dx_s)
@@ -102,6 +104,7 @@ class Bot:
             "wx": self.cmd_wx, "warn": self.cmd_warn, "sota": self.cmd_sota,
             "relais": self.cmd_relais, "ping": self.cmd_ping, "help": self.cmd_help,
             "sonne": self.cmd_sonne, "spot": self.cmd_spot, "lawine": self.cmd_lawine,
+            "strahlung": self.cmd_strahlung,
             "netz": self.cmd_netz, "vorhersage": self.cmd_vorhersage, "zeit": self.cmd_zeit,
             "wo": self.cmd_wo, "melde": self.cmd_melde, "qth": self.cmd_qth,
             "sicht": self.cmd_sicht, "hoehe": self.cmd_hoehe, "dist": self.cmd_dist,
@@ -501,6 +504,28 @@ class Bot:
             self.stale["lawine"] = bulletins
         return h_lawine.render(bulletins)
 
+    async def cmd_strahlung(self, arg: str, sender: str) -> str | None:
+        koord = h_sota.parse_coords(arg)
+        if koord is None:
+            return self.usage("strahlung")
+        stale = False
+        daten = self.cache_strahlung.get("aktuell")
+        if daten is None:
+            try:
+                daten = await self._mit_retry(h_strahlung.fetch, self.settings.strahlung_url)
+            except Exception:
+                alt = self.stale.get("strahlung")
+                if alt is None:
+                    return "Strahlung: Quelle nicht erreichbar"
+                daten = alt
+                stale = True
+            else:
+                self.cache_strahlung["aktuell"] = daten
+                self.stale["strahlung"] = daten
+        treffer = h_strahlung.naechste(daten["stationen"], *koord)
+        return h_strahlung.render(treffer, daten.get("zeit"), stale=stale,
+                                  tz_offset_h=self.settings.tz_offset_h)
+
     async def cmd_netz(self, arg: str, sender: str) -> str | None:
         if "aktuell" in self.cache_netz:
             return h_netz.render(self.cache_netz["aktuell"])
@@ -879,6 +904,7 @@ class Bot:
         "iss": "!iss [lat lon] - ohne Angabe der Standardort, sonst z.B. !iss 46.62 13.85",
         "help": "!help [befehl|thema] - z.B. !help sicht oder !help berg",
         "gipfel": "!gipfel <berg> - z.B. !gipfel dobratsch oder !gipfel triglav",
+        "strahlung": "!strahlung <lat lon> - z.B. !strahlung 46.61 13.85",
         "frag": "!frag <frage> - z.B. !frag wie weit traegt 868 MHz",
     }
 
@@ -895,6 +921,7 @@ class Bot:
         "relais": "!relais <2m|70cm|23cm> [ort|lat lon] naechste Relais",
         "sonne": "!sonne [ort|lat lon] Auf-, Untergang, Daemmerung",
         "lawine": "!lawine Lawinenwarnstufe Kaernten (nur in der Saison)",
+        "strahlung": "!strahlung <lat lon> Ortsdosisleistung (nSv/h) der naechsten SFWS-Messstelle. Aliase !odl !sfws",
         "netz": "!netz Zustand des Mesh: aktive Repeater und Verkehr",
         "zeit": "!zeit UTC und Epoch-Sekunden, fuer Uhren am Node",
         "ping": "!ping Lebenszeichen des Bots, taugt auch als Reichweitentest",
@@ -914,7 +941,7 @@ class Bot:
 
     # Groups for the second help stage. The order matches the overview.
     GRUPPEN = {
-        "wetter": ["wx", "gipfel", "vorhersage", "warn", "lawine"],
+        "wetter": ["wx", "gipfel", "vorhersage", "warn", "lawine", "strahlung"],
         "berg": ["gipfel", "sota", "az", "spot", "sonne", "mond"],
         "standort": ["sicht", "hoehe", "dist", "qth"],
         "netz": ["netz", "wo", "relais", "ping", "quota"],

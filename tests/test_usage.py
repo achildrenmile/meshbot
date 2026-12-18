@@ -22,7 +22,7 @@ from meshbot.main import Bot  # noqa: E402
 from meshbot.router import ALIASES  # noqa: E402
 
 # Commands that cannot do anything sensible without an argument.
-BRAUCHT_ARGUMENT = ["sota", "az", "sicht", "hoehe", "dist", "qth", "wo", "melde"]
+BRAUCHT_ARGUMENT = ["sota", "az", "sicht", "hoehe", "dist", "qth", "wo", "melde", "strahlung"]
 
 
 def bot():

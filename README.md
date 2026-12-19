@@ -47,6 +47,7 @@ a trace. The bot's usable budget is `MAX_MSG_LEN - SENDER_RESERVE`.
 | `!warn [place\|lat lon]` | `!warnung` | `WARN Waidegg (Kirchbach): GELB Gewitter (bis 22:00)` |
 | `!vorhersage <place>` | `!morgen`, `!fc` | `24h Villach: 18 bis 26C, 11mm Regen, Boeen 38km/h` |
 | `!lawine` | `!avalanche` | `Lawine KTN: Stufe 3 erheblich (ab Waldgrenze)` |
+| `!strahlung <lat lon>` | `!odl`, `!sfws` | `Strahlung Villach (1km): 91 nSv/h - normal, 23:00` |
 | `!sota <ref>` | `!summit` | `OE/KT-048 Rinsennock 2334m, 10Pkt` |
 | `!sota <lat> <lon>` | | `OE/KT-072 Villacher Alpe 2166m 8Pkt (88m NW) \| …` |
 | `!az <lat lon>` | `!zone` | `AZ OE/KT-048 Rinsennock 2334m: JA - 30m bis zum Rand, 10Pkt` |
@@ -422,6 +423,7 @@ be transmitted under your callsign, and it should be made deliberately.
 | `!warn` | GeoSphere warning API, `getWarningsForCoords` | four query points cover Carinthia |
 | `!vorhersage` | GeoSphere, model `nwp-v1-1h-2500m` | point-accurate via coordinates |
 | `!lawine` | EAWS bulletin, region `AT-02` | in season only |
+| `!strahlung` | Austrian radiation early warning system (`mb.strahlenschutz.gv.at/api/current`) | BMLUK/UBA, gamma dose rate in nSv/h, 111 stations, cached 15 min |
 | `!sota` by reference | SOTA API v2 | |
 | `!sota` by position | the local summit file | offline, also serves as fallback |
 | `!az` | activation-zone polygons from SOTLAS | cached 30 days |

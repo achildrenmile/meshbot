@@ -113,6 +113,7 @@ class Settings(BaseSettings):
     cache_ttl_relais_s: int = 86400
     cache_ttl_spot_s: int = 120
     cache_ttl_lawine_s: int = 3600
+    cache_ttl_strahlung_s: int = 900
     cache_ttl_forecast_s: int = 1800
     cache_ttl_netz_s: int = 600
     cache_ttl_dx_s: int = 900
@@ -128,6 +129,7 @@ class Settings(BaseSettings):
     sota_url: str = "https://api2.sota.org.uk/api/summits"
     sota_spots_url: str = "https://api2.sota.org.uk/api/spots"
     lawine_region: str = "AT-02"
+    strahlung_url: str = "https://mb.strahlenschutz.gv.at/api/current"
     forecast_url: str = "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast/nwp-v1-1h-2500m"
     map_url: str = "https://map.carinthiamesh.com"
     topo_url: str = "https://api.opentopodata.org/v1/eudem25m"

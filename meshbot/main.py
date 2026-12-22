@@ -105,6 +105,7 @@ class Bot:
             "relais": self.cmd_relais, "ping": self.cmd_ping, "help": self.cmd_help,
             "sonne": self.cmd_sonne, "spot": self.cmd_spot, "lawine": self.cmd_lawine,
             "strahlung": self.cmd_strahlung,
+            "schnitzel": self.cmd_schnitzel,
             "netz": self.cmd_netz, "vorhersage": self.cmd_vorhersage, "zeit": self.cmd_zeit,
             "wo": self.cmd_wo, "melde": self.cmd_melde, "qth": self.cmd_qth,
             "sicht": self.cmd_sicht, "hoehe": self.cmd_hoehe, "dist": self.cmd_dist,
@@ -168,7 +169,8 @@ class Bot:
                                 anzeige=anzeige)
         try:
             werte = await self._mit_retry(h_wx.fetch, self.settings, sid)
-        except Exception:
+        except Exception as exc:
+            log.warning("wx_fetch_fehlgeschlagen", station=sid, fehler=repr(exc))
             alt = self.stale.get(f"wx:{sid}")
             if alt is None:
                 return "WX: Quelle nicht erreichbar"
@@ -216,6 +218,9 @@ class Bot:
         self.cache_berg[ref] = werte
         self.stale[f"geo:{ref}"] = werte
         return h_ort.render(ort, werte, geraten=geraten)
+
+    async def cmd_schnitzel(self, arg: str, sender: str) -> str | None:
+        return "Gute Idee - hier ein schmackhaftes Spiel https://afc-spittal.at"
 
     async def cmd_version(self, arg: str, sender: str) -> str | None:
         """Which build is on the air -- and what is new about it.
@@ -922,6 +927,7 @@ class Bot:
         "sonne": "!sonne [ort|lat lon] Auf-, Untergang, Daemmerung",
         "lawine": "!lawine Lawinenwarnstufe Kaernten (nur in der Saison)",
         "strahlung": "!strahlung <lat lon> Ortsdosisleistung (nSv/h) der naechsten SFWS-Messstelle. Aliase !odl !sfws",
+        "schnitzel": "!schnitzel ein schmackhaftes Spiel",
         "netz": "!netz Zustand des Mesh: aktive Repeater und Verkehr",
         "zeit": "!zeit UTC und Epoch-Sekunden, fuer Uhren am Node",
         "ping": "!ping Lebenszeichen des Bots, taugt auch als Reichweitentest",
@@ -945,7 +951,7 @@ class Bot:
         "berg": ["gipfel", "sota", "az", "spot", "sonne", "mond"],
         "standort": ["sicht", "hoehe", "dist", "qth"],
         "netz": ["netz", "wo", "relais", "ping", "quota"],
-        "sonst": ["dx", "iss", "events", "zeit", "melde", "frag", "version"],
+        "sonst": ["dx", "iss", "events", "zeit", "melde", "frag", "version", "schnitzel"],
     }
 
     def gruppen(self) -> dict[str, list[str]]:

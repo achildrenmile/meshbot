@@ -107,6 +107,9 @@ class Settings(BaseSettings):
     # --- Outside world ---
     http_timeout_s: float = 5.0
     http_retries: int = 1
+    # GeoSphere TAWES regularly needs 6-10 s; the 5 s default turned that into
+    # "Quelle nicht erreichbar" although the source was merely slow.
+    wx_timeout_s: float = 15.0
     cache_ttl_wx_s: int = 600
     cache_ttl_warn_s: int = 300
     cache_ttl_sota_s: int = 86400

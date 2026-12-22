@@ -159,6 +159,7 @@ async def fetch(client: httpx.AsyncClient, settings: Settings, station_id: str) 
     resp = await client.get(
         settings.geosphere_tawes_url,
         params={"parameters": PARAMS, "station_ids": station_id, "output_format": "geojson"},
+        timeout=settings.wx_timeout_s,
     )
     resp.raise_for_status()
     data = resp.json()

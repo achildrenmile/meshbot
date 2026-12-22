@@ -169,7 +169,8 @@ class Bot:
                                 anzeige=anzeige)
         try:
             werte = await self._mit_retry(h_wx.fetch, self.settings, sid)
-        except Exception:
+        except Exception as exc:
+            log.warning("wx_fetch_fehlgeschlagen", station=sid, fehler=repr(exc))
             alt = self.stale.get(f"wx:{sid}")
             if alt is None:
                 return "WX: Quelle nicht erreichbar"

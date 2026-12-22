@@ -45,6 +45,7 @@ ALIASES = {
     "spot": "spot", "spots": "spot",
     "lawine": "lawine", "avalanche": "lawine",
     "strahlung": "strahlung", "odl": "strahlung", "sfws": "strahlung",
+    "schnitzel": "schnitzel",
     "netz": "netz", "status": "netz",
     "vorhersage": "vorhersage", "morgen": "vorhersage", "fc": "vorhersage",
     "zeit": "zeit", "time": "zeit", "utc": "zeit",

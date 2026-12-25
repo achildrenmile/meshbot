@@ -17,7 +17,7 @@ def test_schnitzel_antwortet_mit_dem_spieltipp():
     b = Bot.__new__(Bot)
     b.settings = Settings()
     antwort = asyncio.run(b.cmd_schnitzel("", "tester"))
-    assert antwort == "Gute Idee - hier ein schmackhaftes Spiel https://afc-spittal.at"
+    assert antwort == "Gute Idee - hier ein schmackhaftes Spiel https://schnitzelarcade.pages.dev/"
     assert len(antwort) <= Settings().max_msg_len
 
 

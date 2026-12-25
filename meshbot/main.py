@@ -220,7 +220,7 @@ class Bot:
         return h_ort.render(ort, werte, geraten=geraten)
 
     async def cmd_schnitzel(self, arg: str, sender: str) -> str | None:
-        return "Gute Idee - hier ein schmackhaftes Spiel https://afc-spittal.at"
+        return "Gute Idee - hier ein schmackhaftes Spiel https://schnitzelarcade.pages.dev/"
 
     async def cmd_version(self, arg: str, sender: str) -> str | None:
         """Which build is on the air -- and what is new about it.

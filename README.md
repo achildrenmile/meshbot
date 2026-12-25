@@ -70,7 +70,7 @@ a trace. The bot's usable budget is `MAX_MSG_LEN - SENDER_RESERVE`.
 | `!ping` | | `MeshBot OK, up 3d4h, 42 cmds` |
 | `!frag <question>` | `!frage`, `!ask`, `!ki` | `KI: Ein Repeater verstärkt und weiterleitet Signale im Funknetz.` |
 | `!version` | `!ver`, `!stand` | `MeshBot 1.11.0: Neu: MeshChatter, eigener Dienst, aus per Vorgabe` |
-| `!schnitzel` | - | `Gute Idee - hier ein schmackhaftes Spiel https://schnitzelarcade.pages.dev/` |
+| `!schnitzel` | - | `Hier eine schmackhafte Spielesammlung https://schnitzelarcade.pages.dev/` |
 | `!help [cmd\|group]` | `!hilfe` | Overview; with a command, the details |
 
 Without a place, `!wx` and `!relais` use the default location from the configuration.

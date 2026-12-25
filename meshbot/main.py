@@ -220,7 +220,7 @@ class Bot:
         return h_ort.render(ort, werte, geraten=geraten)
 
     async def cmd_schnitzel(self, arg: str, sender: str) -> str | None:
-        return "Gute Idee - hier ein schmackhaftes Spiel https://schnitzelarcade.pages.dev/"
+        return "Hier eine schmackhafte Spielesammlung https://schnitzelarcade.pages.dev/"
 
     async def cmd_version(self, arg: str, sender: str) -> str | None:
         """Which build is on the air -- and what is new about it.
@@ -927,7 +927,7 @@ class Bot:
         "sonne": "!sonne [ort|lat lon] Auf-, Untergang, Daemmerung",
         "lawine": "!lawine Lawinenwarnstufe Kaernten (nur in der Saison)",
         "strahlung": "!strahlung <lat lon> Ortsdosisleistung (nSv/h) der naechsten SFWS-Messstelle. Aliase !odl !sfws",
-        "schnitzel": "!schnitzel ein schmackhaftes Spiel",
+        "schnitzel": "!schnitzel eine schmackhafte Spielesammlung",
         "netz": "!netz Zustand des Mesh: aktive Repeater und Verkehr",
         "zeit": "!zeit UTC und Epoch-Sekunden, fuer Uhren am Node",
         "ping": "!ping Lebenszeichen des Bots, taugt auch als Reichweitentest",
